@@ -1750,7 +1750,7 @@ const F=!/^https?:/.test(location.protocol),
 MOB=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
 dom=u=>{try{return new URL(fx(u)).hostname.replace(/^www\./,'')}catch(e){return u}},
 lc=b=>`<a class="lc" href="${esc(fx(b.u))}" target="_blank" rel="noopener"><i>🔗</i><span><b>${esc(b.v||dom(b.u))}</b><em dir="ltr">${esc(dom(b.u))}</em></span><span class="go">↗</span></a>`,
-yt=y=>F||MOB?`<a class="thumb" href="https://www.youtube.com/watch?v=${y}" target="_blank" rel="noopener"><img alt="" referrerpolicy="no-referrer" data-y="${y}" onerror="ytf(this)" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg"></a>`:`<div class="vw"><iframe src="https://www.youtube.com/embed/${y}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+yt=(y,b)=>F||MOB?`<a class="thumb" href="https://www.youtube.com/watch?v=${y}${segw(b)}" target="_blank" rel="noopener"><img alt="" referrerpolicy="no-referrer" data-y="${y}" onerror="ytf(this)" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg"></a>`:`<div class="vw"><iframe src="https://www.youtube.com/embed/${y}${segq(b)?'?'+segq(b):''}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
 /* التخزين: IndexedDB */
 const db=new Promise((res,rej)=>{const r=indexedDB.open('lib',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 db.catch(()=>{});
@@ -2131,7 +2131,7 @@ function blk(b,i){
   let h;
   if(b.t=='text')h=edit?`<div class="ed tx ${fmc(b)}" contenteditable="true" dir="rtl" data-id="${b.id}" oninput="edu('${b.id}',this)" onpaste="edp(event)">${lines(b.v,1)}</div>${fmt(b)}`:`<div class="tx ${fmc(b)}">${lines(b.v)}</div>`;
   else if(b.t=='link')h=lc(b)+(edit?`<input class="cap" placeholder="عنوان الرابط" value="${esc(b.v)}" oninput="up('${b.id}','v',this.value)"><input class="cap" dir="ltr" placeholder="https://..." value="${esc(b.u)}" oninput="up('${b.id}','u',this.value)">`:'');
-  else if(b.t=='yt'){const y=yid(b.u),hc=!!(b.bid||b.cu);h=(y?(hc?ytc(y,b):yt(y)):'')+(edit?ytE(b):'')+`<a class="lnk" href="${esc(fx(b.u))}" target="_blank" rel="noopener">▶ افتح على يوتيوب</a>`+cap}
+  else if(b.t=='yt'){const y=yid(b.u),hc=!!(b.bid||b.cu);h=(y?(hc?ytc(y,b):yt(y,b)):'')+(edit?ytE(b):'')+(y?'':`<a class="lnk" href="${esc(fx(b.u))}" target="_blank" rel="noopener">▶ افتح على يوتيوب</a>`)+cap}
   else if(b.t=='quote')h=edit?`<textarea placeholder="نص الاقتباس..." oninput="up('${b.id}','v',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(b.v)}</textarea><input class="cap" placeholder="المصدر (اسم الكتاب أو المؤلف)" value="${esc(b.src)}" oninput="up('${b.id}','src',this.value)"><input class="cap" placeholder="الصفحة أو الآية أو الإصحاح" value="${esc(b.pg)}" oninput="up('${b.id}','pg',this.value)"><input class="cap" dir="ltr" placeholder="رابط المرجع (اختياري)" value="${esc(b.u)}" oninput="up('${b.id}','u',this.value)">`:`<blockquote class="qt"><div class="qv">${lk(b.v)}</div><div class="qs">— ${esc(b.src)}${b.pg?'، '+esc(b.pg):''}</div>${b.u?`<a class="lnk" href="${esc(fx(b.u))}" target="_blank" rel="noopener">🔗 فتح المرجع</a>`:''}<button class="cp" onclick="cpq('${b.id}',this)">📋 نسخ مع المصدر</button></blockquote>`;
   else if(b.t=='go')h=edit?goE(b):goV(b);
   else if(b.t=='ask')h=edit?askE(b):askV(b);
@@ -2943,17 +2943,30 @@ const cardEd=b=>`<div class="ced">${cardV(b,1)}<div class="cf"><input class="cap
 function cprev(id){const b=cb().find(z=>z.id==id),e=document.querySelector('#b-'+id+' .cbody');if(e)e.innerHTML=cbody(b)}
 /* ===== غلاف مخصص لفيديو يوتيوب (بيظهر على موقعك بس، واليوتيوب نفسه مبيتغيّرش) ===== */
 function ycov(b){return b.bid?`<img alt="" data-b="${b.bid}">`:`<img alt="" referrerpolicy="no-referrer" onerror="this.remove()" src="${esc(ix(b.cu))}">`}
+/* ===== جزء معين من الفيديو: من / إلى ===== */
+function tsec(v){
+  v=String(v||'').trim().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
+  const m=v.match(/[?&#](?:t|start)=([\dhms]+)/);
+  if(m)v=m[1];else if(/:\/\/|youtu/.test(v))return 0;
+  if(/^\d+(:\d{1,2}){0,2}$/.test(v))return v.split(':').reduce((a,x)=>a*60+ +x,0);
+  const h=v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  return h?(+h[1]||0)*3600+(+h[2]||0)*60+(+h[3]||0):0;
+}
+function seg(b){const a=b&&b.ss?tsec(b.ss):tsec(b&&b.u),z=tsec(b&&b.se);return{a,z:z>a?z:0}}
+function segq(b){const{a,z}=seg(b);return[a?'start='+a:'',z?'end='+z:''].filter(Boolean).join('&')}
+function segw(b){const{a}=seg(b);return a?'&t='+a+'s':''}
+function segchk(id){const b=cb().find(z=>z.id==id);if(b.ss&&!tsec(b.ss)&&!/^[0:٠]+$/.test(b.ss))return st('⚠ وقت البداية مش مفهوم، اكتبه كده: 1:30');if(b.se&&!seg(b).z)st('⚠ وقت النهاية لازم يكون بعد البداية، اكتبه كده: 2:45')}
 function ytc(y,b){
-  return F||MOB?`<a class="thumb" href="https://www.youtube.com/watch?v=${y}" target="_blank" rel="noopener">${ycov(b)}</a>`
-  :`<div class="vw ycv" role="button" tabindex="0" aria-label="تشغيل الفيديو" data-y="${y}" onclick="ytp(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ytp(this)}">${ycov(b)}</div>`;
+  return F||MOB?`<a class="thumb" href="https://www.youtube.com/watch?v=${y}${segw(b)}" target="_blank" rel="noopener">${ycov(b)}</a>`
+  :`<div class="vw ycv" role="button" tabindex="0" aria-label="تشغيل الفيديو" data-y="${y}" data-q="${segq(b)}" onclick="ytp(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ytp(this)}">${ycov(b)}</div>`;
 }
 function ytp(e){
   const y=e.dataset.y;if(!y)return;
   e.classList.remove('ycv');['onclick','onkeydown','role','tabindex'].forEach(a=>e.removeAttribute(a));
-  e.innerHTML=`<iframe src="https://www.youtube.com/embed/${y}?autoplay=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  e.innerHTML=`<iframe src="https://www.youtube.com/embed/${y}?autoplay=1${e.dataset.q?'&'+e.dataset.q:''}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
 }
 function ytE(b){
-  return `<div class="cbt ycb"><button class="cp" onclick="pickyc('${b.id}')">🖼 غلاف من الجهاز</button><button class="cp" onclick="urlyc('${b.id}')">🔗 غلاف من رابط</button>${b.bid||b.cu?`<button class="cp" onclick="rmyc('${b.id}')">✕ شيل الغلاف</button>`:''}</div><div class="capv">الغلاف بيظهر على موقعك بس، والفيديو على يوتيوب مبيتغيّرش.</div>`;
+  return ['ss','se'].map(k=>`<input class="cap" dir="auto" placeholder="${k=='ss'?'من (مثلاً 1:30) أو رابط عند اللحظة':'إلى (مثلاً 2:45) — سيبها فاضية يكمل للآخر'}" value="${esc(b[k]||'')}" oninput="up('${b.id}','${k}',this.value)" onchange="segchk('${b.id}')">`).join('')+`<div class="cbt ycb"><button class="cp" onclick="pickyc('${b.id}')">🖼 غلاف من الجهاز</button><button class="cp" onclick="urlyc('${b.id}')">🔗 غلاف من رابط</button>${b.bid||b.cu?`<button class="cp" onclick="rmyc('${b.id}')">✕ شيل الغلاف</button>`:''}</div><div class="capv">الغلاف بيظهر على موقعك بس، والفيديو على يوتيوب مبيتغيّرش.</div>`;
 }
 function pickyc(id){
   const i=$('#fp');i.accept='image/*';i.multiple=false;i.value='';
