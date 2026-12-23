@@ -52,6 +52,12 @@ img,video{max-width:100%;display:block;margin:auto;border-radius:6px}
 .wlx{color:#d4af37;font-size:30px;line-height:1}.wlb h2{margin:4px 0 0;font-size:24px;color:#8a6410}.wlb small{color:#666}
 .wlb p{margin:12px 0;font-size:15px}.wlb ul{list-style:none;margin:0 0 16px;padding:0;text-align:start;font-size:14px;display:grid;gap:6px}
 .wlb li b{display:inline-block;width:28px;color:#a87b16}.wlb button{width:100%;border:0;border-radius:99px;padding:11px;background:#111c3a;color:#f6df8b;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#prs{display:grid;gap:4px;max-height:38vh;overflow:auto}
+.prr{display:flex;justify-content:space-between;gap:10px;text-align:start;padding:6px 10px;border:0;border-radius:10px;background:rgba(128,128,128,.12);color:inherit;font:inherit;font-size:.82em;cursor:pointer}
+.prr b{white-space:nowrap}.prr.full b{color:#2e9e5b}
+#prl small{opacity:.7;margin-top:6px}
+body.dark .wlb{background:#141c33;color:#eef0f8}body.dark .wlb small{color:#a9b0c8}body.dark .wlb h2{color:#f6df8b}body.dark .wlb button{background:#d4af37;color:#111c3a}
+.wlb .wlv{font-size:16px;font-weight:700;margin:12px 0 6px}.wlv small{display:block;font-weight:400;font-size:12px}
 .vw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px}
 .capv{color:#5b6280;font-size:.9rem;text-align:center;margin-top:8px}
 .empty{text-align:center;margin-top:14vh;color:var(--navy);font-family:Amiri,serif;font-size:1.3rem}
@@ -900,9 +906,9 @@ body.dark .hct b{color:#f2f4fc}
   <div class="row" style="--i:4"><span>✍ خط القراءة</span><span class="seg" id="rfs"><button onclick="srf('a')" class="on">أميري</button><button onclick="srf('c')" class="">القاهرة</button></span></div>
   <div class="row" style="--i:4"><span>↔ عرض الصفحة</span><span class="seg" id="rws"><button onclick="srw(0)" class="">ضيق</button><button onclick="srw(1)" class="on">عادي</button><button onclick="srw(2)" class="">واسع</button></span></div>
   <div class="row" style="--i:4"><span>📊 تقدمك في الملف ده</span><b id="prg"></b></div>
-  <div class="row" style="--i:4"><button class="pri" onclick="unseen()">👀 وريني اللي لسه</button></div>
+  <div id="prs"></div>
+  <div class="row" style="--i:4"><button class="pri" id="unb" onclick="unseen()">👀 وريني اللي لسه</button></div>
   <div id="prl"></div>
-  <div class="row" style="--i:4"><button class="pri" onclick="shareF()">🔗 مشاركة الملف ده</button></div>
   <div class="row" style="--i:4"><span>🔗 زرار مشاركة تحت كل فيديو</span><label class="sw"><input type="checkbox" id="shr" onchange="tshr(this.checked)"><i></i></label></div>
   <div class="row noadm" style="--i:4"><button class="pri" onclick="sset(false);auth()">🔒 دخول التعديل (باسورد)</button></div>
   <div class="row adma" style="--i:5"><button class="pri" onclick="shrinkAll(this)">🖼 تصغير كل الصور الموجودة</button></div>
@@ -1723,7 +1729,7 @@ let FAV0='',FOL0='';
 const fols=()=>JSON.stringify(S.folders,(k,v)=>k==='open'?undefined:v);
 function svfav(){const f=JSON.stringify(S.fav||[]);if(f!==FAV0){FAV0=f;try{localStorage.myfav=f}catch(e){}}}
 function ldfav(){
-  try{const m=JSON.parse(localStorage.myfav||'null');
+  try{const m=S.exp?null:JSON.parse(localStorage.myfav||'null');
     if(Array.isArray(m)){const M={},w=l=>(l||[]).forEach(b=>{M[b.id]=b;w(b.sub)});S.folders.forEach(f=>f.files.forEach(x=>w(x.blocks)));
       /* لو المحتوى الأصلي اتحدث، المفضلة تاخد التحديث */
       S.fav=m.map(z=>{const n=z.o&&M[z.o.id];return n?{...JSON.parse(JSON.stringify(n)),id:z.id,o:z.o,fc:z.fc}:z})}
@@ -2283,11 +2289,16 @@ function imgo(){
 }
 async function tge(){if(edit||await auth()){edit=!edit;page()}}
 let lastN=0;
-async function build(){
+async function build(only){
   await READY;
-  if(/^https?:/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname))S.base=location.origin+location.pathname.replace(/[^\/]*$/,'');
+  if(!only&&/^https?:/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname))S.base=location.origin+location.pathname.replace(/[^\/]*$/,'');
   const ids=[];let n=0;
-  for(const b of allB())if(b.bid){
+  const M={};
+  if(only){
+    /* تصدير ملف واحد: صوره بس، وكلها جوه الملف */
+    const list=[],w=l=>(l||[]).forEach(b=>{if(b.bid)list.push(b.bid);w(b.sub)});only.folders[0].files.forEach(x=>w(x.blocks));
+    for(const k of new Set(list)){let t=mt(k);if(!t){const v=await blob(k);if(v)t=await blobB64(v)}if(t){M[k]=t;ids.push(k);n+=t.length}}
+  }else for(const b of allB())if(b.bid){
     if(isx(b.bid))continue;
     if(!C[b.bid]&&!el(b.bid)){const v=await blob(b.bid);if(v)C[b.bid]=await blobB64(v)}
     const t=mt(b.bid);if(t){ids.push(b.bid);n+=t.length}
@@ -2305,8 +2316,8 @@ async function build(){
     body.insertBefore(s,ms);body.insertBefore(document.createComment(K),ms.nextSibling);
     html='<!DOCTYPE html>\n'+c.outerHTML;
   }finally{const nx=mn.nextSibling;held.forEach(e=>document.body.insertBefore(e,nx))}
-  const i1=html.indexOf(T1),i2=html.indexOf(T2),parts=[html.slice(0,i1),'{"S":'+JSON.stringify(S).replace(/</g,'\\u003c')+'}',html.slice(i1+T1.length,i2)];
-  for(const id of ids)parts.push('<script type="text/plain" class="m" data-id="'+id+'">',mt(id),'<\/script>\n');
+  const i1=html.indexOf(T1),i2=html.indexOf(T2),parts=[html.slice(0,i1),'{"S":'+JSON.stringify(only||S).replace(/</g,'\\u003c')+'}',html.slice(i1+T1.length,i2)];
+  for(const id of ids)parts.push('<script type="text/plain" class="m" data-id="'+id+'">',only?M[id]:mt(id),'<\/script>\n');
   parts.push(html.slice(i2+T2.length));
   lastN=n;
   return new Blob(parts,{type:'text/html'});
@@ -2451,7 +2462,10 @@ function hl(e){
   },{passive:true});
 })();
 const vt=(f,d)=>{const c=document.body.classList;if(document.startViewTransition&&!c.contains('calm')&&!c.contains('novfx')){const h=document.documentElement;if(d)h.dataset.vd=d;const t=document.startViewTransition(f);t.finished.finally(()=>{delete h.dataset.vd})}else f()};
-function nite(){vt(()=>{const d=document.body.classList.toggle('dark');try{localStorage.dark=d?1:''}catch(e){}})}
+const MQD=matchMedia('(prefers-color-scheme: dark)');
+function amode(){let m;try{m=localStorage.mode}catch(e){}document.body.classList.toggle('dark',m?m==='dark':MQD.matches)}
+MQD.addEventListener?MQD.addEventListener('change',amode):MQD.addListener(amode);
+function nite(){vt(()=>{const d=document.body.classList.toggle('dark');try{d===MQD.matches?localStorage.removeItem('mode'):localStorage.mode=d?'dark':'light'}catch(e){}})}
 let dg=null;
 const T=$('#tree');
 T.addEventListener('dragstart',e=>{const r=e.target.closest('[data-k]');if(r&&ok)dg={k:r.dataset.k,id:r.dataset.id}});
@@ -2546,25 +2560,44 @@ const lbl=()=>{$('#sbx').checked=!mute};
 function tsnd(){mute=!$('#sbx').checked;try{localStorage.snd=mute?'0':'1'}catch(e){}snd('ok')}
 lbl();
 document.addEventListener('click',e=>{const t=e.target.closest('button,a,.fh,.fi,.lc');if(!t||t.closest('.st,#pwo')||/saveNow|tsnd/.test(t.getAttribute('onclick')||''))return;snd('tick')},true);
-const sset=on=>{document.body.classList.toggle('so',on);$('#prl').innerHTML='';if(document.body.classList.contains('so'))prog()};
+const sset=on=>{document.body.classList.toggle('so',on);unshut();$('#prs').innerHTML='';if(document.body.classList.contains('so'))prog()};
 /* ===== التقدم والمشاركة ===== */
 let SHR=false;try{SHR=localStorage.shr==='1'}catch(e){}
-function vids(){
-  if(S.cur=='__fav')return[];const x=find(S.cur)[1];if(!x)return[];
-  const M=new Map();
-  const w=(l,path)=>{let title='';(l||[]).forEach(b=>{
-    if(b.t=='sep')title=b.v||'';
-    const y=(b.t=='yt'||b.t=='link')&&yid(b.u);
-    if(y&&!M.has(y))M.set(y,{k:'yt:'+y,id:b.id,p:path.join(','),n:String(b.cap||title||'فيديو').replace(/<[^>]*>/g,'').slice(0,70)});
-    if(b.sub)w(b.sub,[...path,b.id])})};
-  w(x.blocks,[]);return[...M.values()];
+function prdata(){
+  const out={all:new Map(),rows:[]};
+  if(S.cur=='__fav')return out;const x=find(S.cur)[1];if(!x)return out;
+  const clean=t=>String(t||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').trim().slice(0,70);
+  const walk=(list,path,parents)=>{const seps=[];
+    (list||[]).forEach(b=>{
+      const up=()=>[...parents,...seps.map(z=>z.row)];
+      if(b.t=='sep'){const l=lvl(b);while(seps.length&&seps[seps.length-1].l>=l)seps.pop();
+        const row={ic:['✝','◆','◇'][l-1],n:clean(b.v)||'فاصل',d:up().length,id:b.id,p:path.join(','),set:new Set()};
+        out.rows.push(row);seps.push({l,row});return}
+      if(b.t=='card'){const row={ic:'🗂',n:clean(b.ti)||'بطاقة',d:up().length,id:b.id,p:path.join(','),set:new Set()};
+        out.rows.push(row);walk(b.sub,[...path,b.id],[...up(),row]);return}
+      const y=(b.t=='yt'||b.t=='link')&&yid(b.u);if(!y)return;
+      const g=up();g.forEach(r=>r.set.add(y));
+      if(!out.all.has(y))out.all.set(y,{k:'yt:'+y,id:b.id,p:path.join(','),n:clean(b.cap),g:g.map(r=>r.n).join(' › ')});
+      if(b.sub)walk(b.sub,[...path,b.id],g)})};
+  walk(x.blocks,[],[]);out.rows=out.rows.filter(r=>r.set.size);return out;
 }
-function prog(){const v=vids();$('#prg').textContent=v.length?`فتحت ${v.filter(z=>VIS[z.k]).length} من ${v.length}`:'افتح ملف فيه فيديوهات'}
+const seen=set=>[...set].filter(y=>VIS['yt:'+y]).length;
+const go=(z)=>{sset(false);jump(S.cur,z.id,z.p)};
+function prog(){
+  const d=prdata(),n=d.all.size,box=$('#prs');box.innerHTML='';
+  $('#prg').textContent=n?`فتحت ${seen(d.all.keys())} من ${n}`:'افتح ملف فيه فيديوهات';
+  d.rows.forEach(r=>{const c=seen(r.set),b=document.createElement('button');b.type='button';b.className='prr'+(c==r.set.size?' full':'');b.style.marginInlineStart=(r.d*14)+'px';
+    const a=document.createElement('span'),m=document.createElement('b');a.textContent=r.ic+' '+r.n;m.textContent=c+' من '+r.set.size+(c==r.set.size?' ✓':'');b.append(a,m);b.onclick=()=>go(r);box.appendChild(b)});
+}
+function unshut(){$('#prl').innerHTML='';$('#unb').textContent='👀 وريني اللي لسه'}
 function unseen(){
-  const v=vids(),rest=v.filter(z=>!VIS[z.k]),box=$('#prl');box.innerHTML='';
-  if(!rest.length){box.textContent=v.length?'خلصت كل الفيديوهات ✓':'';return}
-  rest.forEach((z,i)=>{const b=document.createElement('button');b.type='button';b.className='prb';b.textContent=(i+1)+'. '+z.n;
-    b.onclick=()=>{sset(false);jump(S.cur,z.id,z.p)};box.appendChild(b)});
+  const box=$('#prl');if(box.innerHTML)return unshut();
+  const d=prdata(),rest=[...d.all.values()].filter(z=>!VIS[z.k]);
+  $('#unb').textContent='✕ اقفل القايمة';
+  if(!rest.length){box.textContent=d.all.size?'خلصت كل الفيديوهات ✓':'مفيش فيديوهات هنا';return}
+  let g=null,i=0;
+  rest.forEach(z=>{if(z.g!==g){g=z.g;i=0;if(g){const h=document.createElement('small');h.textContent=g;box.appendChild(h)}}
+    const b=document.createElement('button');b.type='button';b.className='prb';b.textContent=z.n||'▶ فيديو '+(++i);b.onclick=()=>go(z);box.appendChild(b)});
 }
 function toast(t){const d=document.createElement('div');d.className='tst';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function send(h){
@@ -2574,7 +2607,6 @@ function send(h){
   const no=()=>prompt('انسخ الرابط',u);
   navigator.clipboard?navigator.clipboard.writeText(u).then(()=>toast('اتنسخ الرابط ✓'),no):no();
 }
-function shareF(){if(S.cur=='__fav'||!find(S.cur)[1])return toast('افتح الملف اللي عايز تشاركه الأول');send(S.cur)}
 function shareB(id){
   if(S.cur=='__fav'){const b=cb().find(z=>z.id==id);if(b&&b.o)send([b.o.x,b.o.id,b.o.p||''].join('~'));return}
   send([S.cur,id,NV.map(c=>c.id).join(',')].join('~'));
@@ -2582,9 +2614,10 @@ function shareB(id){
 /* ===== صفحة الترحيب: للزائر الجديد بس ===== */
 function welcome(){
   if(document.getElementById('wlc'))return;
-  const d=document.createElement('div');d.id='wlc';d.className='wlc';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','أهلًا بيك');
+  const d=document.createElement('div');d.id='wlc';d.className='wlc';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','صفحة الترحيب');
   d.innerHTML=`<div class="wlb"><div class="wlx">✝</div><h2>هَلُمَّ نَتَحَاجَجْ</h2><small>إِشَعْيَاء ١ : ١٨</small>
-<p>أهلًا بيك 👋<br>مكتبة فيديوهات ومراجع في اللاهوت والعقيدة المسيحية، والرد على الإلحاد والفكر المادي، مترتبة عشان توصل للي بتدور عليه بسرعة.</p>
+<p class="wlv">«مُسْتَعِدِّينَ دَائِمًا لِمُجَاوَبَةِ كُلِّ مَنْ يَسْأَلُكُمْ عَنْ سَبَبِ الرَّجَاءِ الَّذِي فِيكُمْ»<small>١ بطرس ٣ : ١٥</small></p>
+<p>اسأل بلا خوف، وابحث بعقل مفتوح.<br>جمعنا لك محاضرات ومراجع في العقيدة المسيحية والرد على الإلحاد، مرتبة موضوعًا موضوعًا.</p>
 <ul><li><b>☰</b>المجلدات والبحث</li><li><b>☆</b>احفظ اللي يهمك في المفضلة</li><li><b>✓</b>علامة على الفيديو اللي فتحته</li><li><b>⚙</b>حجم الخط والألوان وتقدمك</li></ul>
 <button type="button">ابدأ</button></div>`;
   const b=d.querySelector('button');
@@ -2725,6 +2758,15 @@ async function xall(bl,kind,parts){
 async function exp1(kind){
   $('#ex').close();
   const[f,x0]=find(S.cur);if(!x0)return;const cd=NV.length?NV[NV.length-1]:null,x=cd?{name:cd.ti||'بدون عنوان',blocks:cd.sub||[],tags:[]}:x0;
+  if(kind=='html'){
+    try{
+      st('بيجهّز التصدير...');sset(false);
+      const one=JSON.parse(JSON.stringify({...S,folders:[{...f,open:true,files:[{...x0,name:x.name,blocks:x.blocks}]}],cur:x0.id,fav:[],ext:{},exp:1}));
+      const a=document.createElement('a');a.href=URL.createObjectURL(await build(one));a.download=(x.name||'topic').replace(/[\\/:*?"<>|]/g,'_')+'.html';a.click();
+      snd('save');st('اتصدّرت الصفحة ✔');
+    }catch(e){alert('تعذر التصدير: '+e.message)}
+    return;
+  }
   try{
     st('بيجهّز التصدير...');
     const parts=[];await xall(x.blocks,kind,parts);
@@ -3083,7 +3125,7 @@ vmark();
 function side(){if(matchMedia('(max-width:700px)').matches){document.body.classList.toggle('mo');return}const h=document.body.classList.toggle('hide');try{localStorage.hide=h?1:''}catch(e){}}
 addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
 (async()=>{
-  try{document.body.classList.toggle('hide',!!localStorage.hide);document.body.classList.toggle('dark',!!localStorage.dark);document.body.classList.toggle('calm',!!localStorage.calm);$('#scm').checked=!!localStorage.calm;$('#sop').checked=!!localStorage.sop;const nv=localStorage.vfx===undefined?WEAK:localStorage.vfx==='0';document.body.classList.toggle('novfx',nv);$('#svx').checked=!nv;sfs(localStorage.fsp&&(localStorage.fsu||+localStorage.fsp!==100)?+localStorage.fsp:(localStorage.fs===undefined?FSD:[90,100,115][+localStorage.fs]||FSD));srf(localStorage.rf||'a');srw(localStorage.rw===undefined?1:+localStorage.rw);sth(+localStorage.th||0,1)}catch(e){}
+  try{document.body.classList.toggle('hide',!!localStorage.hide);amode();document.body.classList.toggle('calm',!!localStorage.calm);$('#scm').checked=!!localStorage.calm;$('#sop').checked=!!localStorage.sop;const nv=localStorage.vfx===undefined?WEAK:localStorage.vfx==='0';document.body.classList.toggle('novfx',nv);$('#svx').checked=!nv;sfs(localStorage.fsp&&(localStorage.fsu||+localStorage.fsp!==100)?+localStorage.fsp:(localStorage.fs===undefined?FSD:[90,100,115][+localStorage.fs]||FSD));srf(localStorage.rf||'a');srw(localStorage.rw===undefined?1:+localStorage.rw);sth(+localStorage.th||0,1)}catch(e){}
   INTRO.play();
   const sd=document.getElementById('seed');
   if(sd){const d=JSON.parse(sd.textContent);S=d.S;C=d.bl||{};sd.textContent=''}
@@ -3093,12 +3135,11 @@ addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnV
   }catch(e){}
   S.fav=S.fav||[];
   ldfav();
-  try{S.folders.forEach(f=>f.open=!!localStorage.sop)}catch(e){}
+  try{S.folders.forEach(f=>f.open=!!S.exp||!!localStorage.sop)}catch(e){}
   UL=usnap();
   ui();
   $('#shr').checked=SHR;let nw=false;try{nw=!localStorage.seenw&&!localStorage.lastv&&!location.hash}catch(e){}
-  if(!fromHash())VS.restore();
-  if(nw)welcome();
+  if(!S.exp){if(!fromHash())VS.restore();if(nw)welcome()}
   $('section').addEventListener('scroll',VS.later,{passive:true});
 })();
 </script>
