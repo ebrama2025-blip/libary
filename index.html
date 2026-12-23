@@ -42,6 +42,11 @@ textarea{min-height:80px;resize:vertical;margin-top:14px;line-height:1.8}
 .lnk{display:inline-block;margin-top:6px}
 img,video{max-width:100%;display:block;margin:auto;border-radius:6px}
 .vw{position:relative;padding-top:56.25%}
+.vw+.vk{display:grid!important;margin:6px 0 0!important}
+.shb{display:inline-block;margin:6px 0 0;padding:4px 12px;border:1px solid currentColor;border-radius:99px;background:none;color:inherit;font:inherit;font-size:.8em;opacity:.75;cursor:pointer}
+#prl{display:grid;gap:6px;max-height:40vh;overflow:auto}
+.prb{text-align:start;padding:8px 10px;border:1px solid rgba(128,128,128,.35);border-radius:10px;background:none;color:inherit;font:inherit;font-size:.85em;cursor:pointer}
+.tst{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:90vw;padding:8px 16px;border-radius:99px;background:#111c3a;color:#fff;z-index:99}
 .vw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px}
 .capv{color:#5b6280;font-size:.9rem;text-align:center;margin-top:8px}
 .empty{text-align:center;margin-top:14vh;color:var(--navy);font-family:Amiri,serif;font-size:1.3rem}
@@ -886,9 +891,14 @@ body.dark .hct b{color:#f2f4fc}
   <div class="row" style="--i:3"><span>🎞 تقليل الحركة</span><label class="sw"><input type="checkbox" id="scm" onchange="scalm()"><i></i></label></div>
   <div class="row" style="--i:4"><span>🎨 الثيم</span><span class="seg" id="thm"><button onclick="sth(0)" class="on" style="--c:#111c3a" title="ذهبي (كحلي)" aria-label="ذهبي (كحلي)"></button><button onclick="sth(1)" class="" style="--c:#3a0f1c" title="نبيتي" aria-label="نبيتي"></button><button onclick="sth(2)" class="" style="--c:#0f3b2e" title="أخضر" aria-label="أخضر"></button><button onclick="sth(3)" class="" style="--c:#2a3118" title="زيتي" aria-label="زيتي"></button><button onclick="sth(4)" class="" style="--c:#2a1450" title="بنفسجي" aria-label="بنفسجي"></button><button onclick="sth(5)" class="" style="--c:#0c3a47" title="بترولي" aria-label="بترولي"></button><button onclick="sth(6)" class="" style="--c:#3a2517" title="بني" aria-label="بني"></button></span></div>
   <div class="row" style="--i:4"><span>✨ التأثيرات البصرية</span><label class="sw"><input type="checkbox" id="svx" onchange="svfx()" checked=""><i></i></label></div>
-  <div class="row" style="--i:4"><span>🔤 حجم الخط</span><div class="fsl" id="fsz"><input type="range" id="fsr" min="50" max="150" step="1" value="100" oninput="sfs(+this.value)" aria-label="حجم الخط" style="--k: 0.5;"><div class="fsl-l"><span>أ</span><span>أ</span></div><button type="button" class="fsl-v" id="fsv" onclick="sfs(100)" title="رجّع الحجم الأصلي">100%</button></div></div>
+  <div class="row" style="--i:4"><span>🔤 حجم الخط</span><div class="fsl" id="fsz"><input type="range" id="fsr" min="50" max="150" step="1" value="100" oninput="localStorage.fsu=1;sfs(+this.value)" aria-label="حجم الخط" style="--k: 0.5;"><div class="fsl-l"><span>أ</span><span>أ</span></div><button type="button" class="fsl-v" id="fsv" onclick="localStorage.fsu=1;sfs(FSD)" title="رجّع الحجم الأصلي">100%</button></div></div>
   <div class="row" style="--i:4"><span>✍ خط القراءة</span><span class="seg" id="rfs"><button onclick="srf('a')" class="on">أميري</button><button onclick="srf('c')" class="">القاهرة</button></span></div>
   <div class="row" style="--i:4"><span>↔ عرض الصفحة</span><span class="seg" id="rws"><button onclick="srw(0)" class="">ضيق</button><button onclick="srw(1)" class="on">عادي</button><button onclick="srw(2)" class="">واسع</button></span></div>
+  <div class="row" style="--i:4"><span>📊 تقدمك في الملف ده</span><b id="prg"></b></div>
+  <div class="row" style="--i:4"><button class="pri" onclick="unseen()">👀 وريني اللي لسه</button></div>
+  <div id="prl"></div>
+  <div class="row" style="--i:4"><button class="pri" onclick="shareF()">🔗 مشاركة الملف ده</button></div>
+  <div class="row" style="--i:4"><span>🔗 زرار مشاركة تحت كل فيديو</span><label class="sw"><input type="checkbox" id="shr" onchange="tshr(this.checked)"><i></i></label></div>
   <div class="row noadm" style="--i:4"><button class="pri" onclick="sset(false);auth()">🔒 دخول التعديل (باسورد)</button></div>
   <div class="row adma" style="--i:5"><button class="pri" onclick="shrinkAll(this)">🖼 تصغير كل الصور الموجودة</button></div>
   <div class="row adma" style="--i:5"><button class="pri" onclick="sset(false);imp()">⤓ استيراد من ملف موقع قديم</button></div>
@@ -1750,7 +1760,7 @@ const F=!/^https?:/.test(location.protocol),
 MOB=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
 dom=u=>{try{return new URL(fx(u)).hostname.replace(/^www\./,'')}catch(e){return u}},
 lc=b=>`<a class="lc" href="${esc(fx(b.u))}" target="_blank" rel="noopener"><i>🔗</i><span><b>${esc(b.v||dom(b.u))}</b><em dir="ltr">${esc(dom(b.u))}</em></span><span class="go">↗</span></a>`,
-yt=(y,b)=>F||MOB?`<a class="thumb" href="https://www.youtube.com/watch?v=${y}${segw(b)}" target="_blank" rel="noopener"><img alt="" referrerpolicy="no-referrer" data-y="${y}" onerror="ytf(this)" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg"></a>`:`<div class="vw"><iframe src="https://www.youtube.com/embed/${y}${segq(b)?'?'+segq(b):''}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+yt=(y,b)=>F||MOB?`<a class="thumb" href="https://www.youtube.com/watch?v=${y}${segw(b)}" target="_blank" rel="noopener"><img alt="" referrerpolicy="no-referrer" data-y="${y}" onerror="ytf(this)" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg"></a>`:`<div class="vw ycv" role="button" tabindex="0" aria-label="تشغيل الفيديو" data-vk="yt:${y}" data-y="${y}" data-q="${segq(b)}" onclick="ytp(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ytp(this)}"><img alt="" referrerpolicy="no-referrer" data-y="${y}" onerror="ytf(this)" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg"></div>`;
 /* التخزين: IndexedDB */
 const db=new Promise((res,rej)=>{const r=indexedDB.open('lib',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 db.catch(()=>{});
@@ -1758,7 +1768,17 @@ const kv=(m,f)=>db.then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',m)
 const get=k=>kv('readonly',s=>s.get(k)),put=(k,v)=>kv('readwrite',s=>s.put(v,k)),del=k=>kv('readwrite',s=>s.delete(k));
 const warn=()=>{$('#warn').hidden=false};
 function markSh(){S.sh=S.sh||{};for(const id in B)if(B[id]&&B[id]._sh&&!S.sh[id])S.sh[id]=1}
-function sv(){markSh();dirty=true;st();rpq();uq()}
+let FAV0='',FOL0='';
+const fols=()=>JSON.stringify(S.folders,(k,v)=>k==='open'?undefined:v);
+function svfav(){const f=JSON.stringify(S.fav||[]);if(f!==FAV0){FAV0=f;try{localStorage.myfav=f}catch(e){}}}
+function ldfav(){
+  try{const m=JSON.parse(localStorage.myfav||'null');
+    if(Array.isArray(m)){const M={},w=l=>(l||[]).forEach(b=>{M[b.id]=b;w(b.sub)});S.folders.forEach(f=>f.files.forEach(x=>w(x.blocks)));
+      /* لو المحتوى الأصلي اتحدث، المفضلة تاخد التحديث */
+      S.fav=m.map(z=>{const n=z.o&&M[z.o.id];return n?{...JSON.parse(JSON.stringify(n)),id:z.id,o:z.o,fc:z.fc}:z})}
+  }catch(e){}
+  FAV0=JSON.stringify(S.fav);FOL0=fols()}
+function sv(){markSh();svfav();if(fols()!==FOL0)dirty=true;st();rpq();uq()}
 const urls={};
 const el=b=>document.querySelector('script.m[data-id="'+b+'"]'),mt=b=>C[b]||el(b)?.textContent;
 const zlen=b=>(C[b]||el(b)?.textContent||'').length,big=b=>!B[b]&&zlen(b)>1.5e7,mb=b=>Math.round(zlen(b)*.75/1e6);
@@ -1826,7 +1846,7 @@ function uApply(str){
   const ids=NV.map(c=>c.id);NV.length=0;RET.length=0;
   let l=S.cur=='__fav'?S.fav:(find(S.cur)[1]||{blocks:[]}).blocks;
   for(const id of ids){const c=l.find(z=>z.id==id);if(!c)break;NV.push(c);l=c.sub||(c.sub=[])}
-  dirty=true;ui();
+  svfav();dirty=true;ui();
 }
 function uMsg(m){st(m);setTimeout(()=>st(),1600)}
 function uUndo(){uCommit();if(!UH.length)return;UBUSY=true;try{UR.push(UL);UL=UH.pop();uApply(UL)}finally{UBUSY=false}ubt();uMsg('↩ تم التراجع')}
@@ -2131,7 +2151,7 @@ function blk(b,i){
   let h;
   if(b.t=='text')h=edit?`<div class="ed tx ${fmc(b)}" contenteditable="true" dir="rtl" data-id="${b.id}" oninput="edu('${b.id}',this)" onpaste="edp(event)">${lines(b.v,1)}</div>${fmt(b)}`:`<div class="tx ${fmc(b)}">${lines(b.v)}</div>`;
   else if(b.t=='link')h=lc(b)+(edit?`<input class="cap" placeholder="عنوان الرابط" value="${esc(b.v)}" oninput="up('${b.id}','v',this.value)"><input class="cap" dir="ltr" placeholder="https://..." value="${esc(b.u)}" oninput="up('${b.id}','u',this.value)">`:'');
-  else if(b.t=='yt'){const y=yid(b.u),hc=!!(b.bid||b.cu);h=(y?(hc?ytc(y,b):yt(y,b)):'')+(edit?ytE(b):'')+(y?'':`<a class="lnk" href="${esc(fx(b.u))}" target="_blank" rel="noopener">▶ افتح على يوتيوب</a>`)+cap}
+  else if(b.t=='yt'){const y=yid(b.u),hc=!!(b.bid||b.cu);h=(y?(hc?ytc(y,b):yt(y,b)):'')+(edit?ytE(b):'')+(y?'':`<a class="lnk" href="${esc(fx(b.u))}" target="_blank" rel="noopener">▶ افتح على يوتيوب</a>`)+(SHR?`<button type="button" class="shb" onclick="shareB('${b.id}')">🔗 مشاركة</button>`:'')+cap}
   else if(b.t=='quote')h=edit?`<textarea placeholder="نص الاقتباس..." oninput="up('${b.id}','v',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(b.v)}</textarea><input class="cap" placeholder="المصدر (اسم الكتاب أو المؤلف)" value="${esc(b.src)}" oninput="up('${b.id}','src',this.value)"><input class="cap" placeholder="الصفحة أو الآية أو الإصحاح" value="${esc(b.pg)}" oninput="up('${b.id}','pg',this.value)"><input class="cap" dir="ltr" placeholder="رابط المرجع (اختياري)" value="${esc(b.u)}" oninput="up('${b.id}','u',this.value)">`:`<blockquote class="qt"><div class="qv">${lk(b.v)}</div><div class="qs">— ${esc(b.src)}${b.pg?'، '+esc(b.pg):''}</div>${b.u?`<a class="lnk" href="${esc(fx(b.u))}" target="_blank" rel="noopener">🔗 فتح المرجع</a>`:''}<button class="cp" onclick="cpq('${b.id}',this)">📋 نسخ مع المصدر</button></blockquote>`;
   else if(b.t=='go')h=edit?goE(b):goV(b);
   else if(b.t=='ask')h=edit?askE(b):askV(b);
@@ -2325,7 +2345,7 @@ async function dl(){
   try{
     const bb=await build(),a=document.createElement('a');
     a.href=URL.createObjectURL(bb);a.download=decodeURIComponent(location.pathname.split('/').pop())||'library.html';a.click();
-    dirty=false;snd('save');st('اتنزّل الموقع كله في ملف جديد ✔');
+    dirty=false;FOL0=fols();snd('save');st('اتنزّل الموقع كله في ملف جديد ✔');
     if(legacy){legacy=false;try{await del('tree');for(const b of allB())if(b.bid)del('b:'+b.bid).catch(()=>{})}catch(e){}}
   }catch(e){alert('تعذر الحفظ: '+e.message)}
 }
@@ -2556,9 +2576,51 @@ const lbl=()=>{$('#sbx').checked=!mute};
 function tsnd(){mute=!$('#sbx').checked;try{localStorage.snd=mute?'0':'1'}catch(e){}snd('ok')}
 lbl();
 document.addEventListener('click',e=>{const t=e.target.closest('button,a,.fh,.fi,.lc');if(!t||t.closest('.st,#pwo')||/saveNow|tsnd/.test(t.getAttribute('onclick')||''))return;snd('tick')},true);
-const sset=on=>document.body.classList.toggle('so',on);
+const sset=on=>{document.body.classList.toggle('so',on);$('#prl').innerHTML='';if(document.body.classList.contains('so'))prog()};
+/* ===== التقدم والمشاركة ===== */
+let SHR=false;try{SHR=localStorage.shr==='1'}catch(e){}
+function vids(){
+  if(S.cur=='__fav')return[];const x=find(S.cur)[1];if(!x)return[];
+  const M=new Map();
+  const w=(l,path)=>{let title='';(l||[]).forEach(b=>{
+    if(b.t=='sep')title=b.v||'';
+    const y=(b.t=='yt'||b.t=='link')&&yid(b.u);
+    if(y&&!M.has(y))M.set(y,{k:'yt:'+y,id:b.id,p:path.join(','),n:String(b.cap||title||'فيديو').replace(/<[^>]*>/g,'').slice(0,70)});
+    if(b.sub)w(b.sub,[...path,b.id])})};
+  w(x.blocks,[]);return[...M.values()];
+}
+function prog(){const v=vids();$('#prg').textContent=v.length?`فتحت ${v.filter(z=>VIS[z.k]).length} من ${v.length}`:'افتح ملف فيه فيديوهات'}
+function unseen(){
+  const v=vids(),rest=v.filter(z=>!VIS[z.k]),box=$('#prl');box.innerHTML='';
+  if(!rest.length){box.textContent=v.length?'خلصت كل الفيديوهات ✓':'';return}
+  rest.forEach((z,i)=>{const b=document.createElement('button');b.type='button';b.className='prb';b.textContent=(i+1)+'. '+z.n;
+    b.onclick=()=>{sset(false);jump(S.cur,z.id,z.p)};box.appendChild(b)});
+}
+function toast(t){const d=document.createElement('div');d.className='tst';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function send(h){
+  if(!/^https?:/.test(location.protocol))return toast('المشاركة بتشتغل بعد رفع الموقع على النت');
+  const u=location.origin+location.pathname+'#s='+h;
+  if(MOB&&navigator.share)return navigator.share({url:u}).catch(()=>{});
+  const no=()=>prompt('انسخ الرابط',u);
+  navigator.clipboard?navigator.clipboard.writeText(u).then(()=>toast('اتنسخ الرابط ✓'),no):no();
+}
+function shareF(){if(S.cur=='__fav'||!find(S.cur)[1])return toast('افتح الملف اللي عايز تشاركه الأول');send(S.cur)}
+function shareB(id){
+  if(S.cur=='__fav'){const b=cb().find(z=>z.id==id);if(b&&b.o)send([b.o.x,b.o.id,b.o.p||''].join('~'));return}
+  send([S.cur,id,NV.map(c=>c.id).join(',')].join('~'));
+}
+function tshr(on){SHR=on;try{localStorage.shr=on?'1':''}catch(e){}page()}
+function fromHash(){
+  const m=location.hash.match(/^#s=(.+)$/);if(!m)return false;
+  const[f,b,pt]=decodeURIComponent(m[1]).split('~');
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!find(f)[1])return false;
+  jump(f,b,pt||'');return true;
+}
+addEventListener('hashchange',fromHash);
 function sopen(){try{localStorage.sop=$('#sop').checked?1:''}catch(e){}}
 function scalm(){const c=$('#scm').checked;document.body.classList.toggle('calm',c);try{localStorage.calm=c?1:''}catch(e){}FX.go()}
+const FSD=MOB&&Math.min(screen.width,screen.height)<=600?60:100;
 function sfs(p){p=Math.max(50,Math.min(150,Math.round(+p||100)));document.documentElement.style.setProperty('--fs',p/100);try{localStorage.fsp=p}catch(e){}const r=$('#fsr'),v=$('#fsv');if(r){r.value=p;r.style.setProperty('--k',(p-50)/100)}if(v)v.textContent=p+'%'}
 function lockNow(){ok=false;document.body.classList.remove('adm');edit=false;sset(false);ui();snd('off')}
 addEventListener('keydown',e=>{if(e.key=='Escape')sset(false);if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'){e.preventDefault();dl()}});
@@ -2958,10 +3020,11 @@ function segw(b){const{a}=seg(b);return a?'&t='+a+'s':''}
 function segchk(id){const b=cb().find(z=>z.id==id);if(b.ss&&!tsec(b.ss)&&!/^[0:٠]+$/.test(b.ss))return st('⚠ وقت البداية مش مفهوم، اكتبه كده: 1:30');if(b.se&&!seg(b).z)st('⚠ وقت النهاية لازم يكون بعد البداية، اكتبه كده: 2:45')}
 function ytc(y,b){
   return F||MOB?`<a class="thumb" href="https://www.youtube.com/watch?v=${y}${segw(b)}" target="_blank" rel="noopener">${ycov(b)}</a>`
-  :`<div class="vw ycv" role="button" tabindex="0" aria-label="تشغيل الفيديو" data-y="${y}" data-q="${segq(b)}" onclick="ytp(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ytp(this)}">${ycov(b)}</div>`;
+  :`<div class="vw ycv" role="button" tabindex="0" aria-label="تشغيل الفيديو" data-vk="yt:${y}" data-y="${y}" data-q="${segq(b)}" onclick="ytp(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ytp(this)}">${ycov(b)}</div>`;
 }
 function ytp(e){
   const y=e.dataset.y;if(!y)return;
+  VIS['yt:'+y]=1;vsave();setTimeout(vmark,0);
   e.classList.remove('ycv');['onclick','onkeydown','role','tabindex'].forEach(a=>e.removeAttribute(a));
   e.innerHTML=`<iframe src="https://www.youtube.com/embed/${y}?autoplay=1${e.dataset.q?'&'+e.dataset.q:''}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
 }
@@ -3009,6 +3072,11 @@ let VIS={};try{VIS=JSON.parse(localStorage.vis||'{}')}catch(e){}
 const vsave=()=>{try{localStorage.vis=JSON.stringify(VIS)}catch(e){}};
 function vkey(u){const y=yid(u);if(y)return'yt:'+y;try{const x=new URL(u);x.hash='';return x.href.replace(/\/$/,'')}catch(e){return u}}
 function vmark(){
+  document.querySelectorAll('#page [data-vk]').forEach(v=>{
+    const k=v.dataset.vk,n=v.nextElementSibling,has=n&&n.classList.contains('vk');
+    if(VIS[k]&&!has){const b=document.createElement('span');b.className='vk';b.textContent='✓';b.dataset.k=k;b.title='اتفتح قبل كده، دوس عشان تشيل العلامة';v.after(b)}
+    else if(!VIS[k]&&has)n.remove();
+  });
   const m=new Map();
   document.querySelectorAll('#page a[href^="http"]').forEach(a=>{
     if(a.closest('.ed')||a.closest('.vk'))return;
@@ -3033,7 +3101,7 @@ vmark();
 function side(){if(matchMedia('(max-width:700px)').matches){document.body.classList.toggle('mo');return}const h=document.body.classList.toggle('hide');try{localStorage.hide=h?1:''}catch(e){}}
 addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});
 (async()=>{
-  try{document.body.classList.toggle('hide',!!localStorage.hide);document.body.classList.toggle('dark',!!localStorage.dark);document.body.classList.toggle('calm',!!localStorage.calm);$('#scm').checked=!!localStorage.calm;$('#sop').checked=!!localStorage.sop;const nv=localStorage.vfx===undefined?WEAK:localStorage.vfx==='0';document.body.classList.toggle('novfx',nv);$('#svx').checked=!nv;sfs(localStorage.fsp?+localStorage.fsp:(localStorage.fs===undefined?100:[90,100,115][+localStorage.fs]||100));srf(localStorage.rf||'a');srw(localStorage.rw===undefined?1:+localStorage.rw);sth(+localStorage.th||0,1)}catch(e){}
+  try{document.body.classList.toggle('hide',!!localStorage.hide);document.body.classList.toggle('dark',!!localStorage.dark);document.body.classList.toggle('calm',!!localStorage.calm);$('#scm').checked=!!localStorage.calm;$('#sop').checked=!!localStorage.sop;const nv=localStorage.vfx===undefined?WEAK:localStorage.vfx==='0';document.body.classList.toggle('novfx',nv);$('#svx').checked=!nv;sfs(localStorage.fsp&&(localStorage.fsu||+localStorage.fsp!==100)?+localStorage.fsp:(localStorage.fs===undefined?FSD:[90,100,115][+localStorage.fs]||FSD));srf(localStorage.rf||'a');srw(localStorage.rw===undefined?1:+localStorage.rw);sth(+localStorage.th||0,1)}catch(e){}
   INTRO.play();
   const sd=document.getElementById('seed');
   if(sd){const d=JSON.parse(sd.textContent);S=d.S;C=d.bl||{};sd.textContent=''}
@@ -3042,10 +3110,11 @@ addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnV
     if(dirty)st('عندك محتوى قديم من النسخ السابقة. احفظ من ⚙ الإعدادات عشان يتنقل لملف الموقع');
   }catch(e){}
   S.fav=S.fav||[];
+  ldfav();
   try{S.folders.forEach(f=>f.open=!!localStorage.sop)}catch(e){}
   UL=usnap();
   ui();
-  VS.restore();
+  $('#shr').checked=SHR;if(!fromHash())VS.restore();
   $('section').addEventListener('scroll',VS.later,{passive:true});
 })();
 </script>
