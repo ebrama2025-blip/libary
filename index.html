@@ -47,6 +47,11 @@ img,video{max-width:100%;display:block;margin:auto;border-radius:6px}
 #prl{display:grid;gap:6px;max-height:40vh;overflow:auto}
 .prb{text-align:start;padding:8px 10px;border:1px solid rgba(128,128,128,.35);border-radius:10px;background:none;color:inherit;font:inherit;font-size:.85em;cursor:pointer}
 .tst{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:90vw;padding:8px 16px;border-radius:99px;background:#111c3a;color:#fff;z-index:99}
+.wlc{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(10,18,40,.82);overflow:auto}
+.wlb{width:min(420px,100%);background:#fff;color:#111c3a;border-top:5px solid #d4af37;border-radius:22px;padding:20px 22px;text-align:center;line-height:1.7}
+.wlx{color:#d4af37;font-size:30px;line-height:1}.wlb h2{margin:4px 0 0;font-size:24px;color:#8a6410}.wlb small{color:#666}
+.wlb p{margin:12px 0;font-size:15px}.wlb ul{list-style:none;margin:0 0 16px;padding:0;text-align:start;font-size:14px;display:grid;gap:6px}
+.wlb li b{display:inline-block;width:28px;color:#a87b16}.wlb button{width:100%;border:0;border-radius:99px;padding:11px;background:#111c3a;color:#f6df8b;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .vw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px}
 .capv{color:#5b6280;font-size:.9rem;text-align:center;margin-top:8px}
 .empty{text-align:center;margin-top:14vh;color:var(--navy);font-family:Amiri,serif;font-size:1.3rem}
@@ -907,7 +912,7 @@ body.dark .hct b{color:#f2f4fc}
 </div>
 <aside>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6df8b"></stop><stop offset=".55" stop-color="#d4af37"></stop><stop offset="1" stop-color="#a87b16"></stop></linearGradient></defs><symbol id="cx" viewBox="0 0 100 100"><path d="M41 6h18v24h23v18H59v46H41V48H18V30h23z" fill="#d4af37" stroke="#d4af37" stroke-width="4" stroke-linejoin="round"></path></symbol></svg>
-  <div class="brand" onclick="goHome()" title="الرئيسية" style="cursor:pointer"><svg class="lg"><use href="#cx"></use></svg>هَلُمَّ نَتَحَاجَجْ<span class="bsub">إِشَعْيَاء ١ : ١٨</span></div>
+  <div class="brand" onclick="goHome();document.body.classList.remove('mo');welcome()" title="الرئيسية" style="cursor:pointer"><svg class="lg"><use href="#cx"></use></svg>هَلُمَّ نَتَحَاجَجْ<span class="bsub">إِشَعْيَاء ١ : ١٨</span></div>
   <button class="pri" id="nf" onclick="addF()">＋ مجلد جديد</button>
   <div class="sqw"><input id="q" class="sq" placeholder="🔍 ابحث في كل المجلدات" spellcheck="false" autocomplete="off" oninput="srch(this.value);this.nextElementSibling.hidden=!this.value"><button class="sqx" type="button" title="مسح البحث" aria-label="مسح البحث" onclick="const q=$('#q');q.value='';srch('');this.hidden=true;q.focus()" hidden="">✕</button></div>
   <div id="tree"></div>
@@ -2294,7 +2299,7 @@ async function build(){
   try{
     const c=document.documentElement.cloneNode(true),body=c.querySelector('body');
     c.querySelector('#seed')?.remove();
-    c.querySelector('#ldb')?.removeAttribute('class');c.querySelector('#ldb>i')?.removeAttribute('style');c.querySelector('#tree').innerHTML='';c.querySelector('#page').innerHTML='';c.querySelector('#st').textContent='';c.querySelector('#warn').hidden=true;body.className='';c.removeAttribute('style');c.classList.remove('js');if(!c.getAttribute('class'))c.removeAttribute('class');c.querySelectorAll('.rp,.sp,.vk,#spg,#tt,#intro').forEach(e=>e.remove());c.querySelectorAll('canvas').forEach(e=>{e.removeAttribute('width');e.removeAttribute('height')});
+    c.querySelector('#ldb')?.removeAttribute('class');c.querySelector('#ldb>i')?.removeAttribute('style');c.querySelector('#tree').innerHTML='';c.querySelector('#page').innerHTML='';c.querySelector('#st').textContent='';c.querySelector('#warn').hidden=true;body.className='';c.removeAttribute('style');c.classList.remove('js');if(!c.getAttribute('class'))c.removeAttribute('class');c.querySelectorAll('.wlc,.tst,.rp,.sp,.vk,#spg,#tt,#intro').forEach(e=>e.remove());c.querySelectorAll('canvas').forEach(e=>{e.removeAttribute('width');e.removeAttribute('height')});
     const s=document.createElement('script');s.id='seed';s.type='application/json';s.textContent=T1;
     const ms=body.querySelector(':scope > script');
     body.insertBefore(s,ms);body.insertBefore(document.createComment(K),ms.nextSibling);
@@ -2573,6 +2578,18 @@ function shareF(){if(S.cur=='__fav'||!find(S.cur)[1])return toast('افتح ال
 function shareB(id){
   if(S.cur=='__fav'){const b=cb().find(z=>z.id==id);if(b&&b.o)send([b.o.x,b.o.id,b.o.p||''].join('~'));return}
   send([S.cur,id,NV.map(c=>c.id).join(',')].join('~'));
+}
+/* ===== صفحة الترحيب: للزائر الجديد بس ===== */
+function welcome(){
+  if(document.getElementById('wlc'))return;
+  const d=document.createElement('div');d.id='wlc';d.className='wlc';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','أهلًا بيك');
+  d.innerHTML=`<div class="wlb"><div class="wlx">✝</div><h2>هَلُمَّ نَتَحَاجَجْ</h2><small>إِشَعْيَاء ١ : ١٨</small>
+<p>أهلًا بيك 👋<br>مكتبة فيديوهات ومراجع في اللاهوت والعقيدة المسيحية، والرد على الإلحاد والفكر المادي، مترتبة عشان توصل للي بتدور عليه بسرعة.</p>
+<ul><li><b>☰</b>المجلدات والبحث</li><li><b>☆</b>احفظ اللي يهمك في المفضلة</li><li><b>✓</b>علامة على الفيديو اللي فتحته</li><li><b>⚙</b>حجم الخط والألوان وتقدمك</li></ul>
+<button type="button">ابدأ</button></div>`;
+  const b=d.querySelector('button');
+  b.onclick=()=>{try{localStorage.seenw=1}catch(e){}d.remove()};
+  document.body.appendChild(d);b.focus({preventScroll:true});
 }
 function tshr(on){SHR=on;try{localStorage.shr=on?'1':''}catch(e){}page()}
 function fromHash(){
@@ -3079,7 +3096,9 @@ addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnV
   try{S.folders.forEach(f=>f.open=!!localStorage.sop)}catch(e){}
   UL=usnap();
   ui();
-  $('#shr').checked=SHR;if(!fromHash())VS.restore();
+  $('#shr').checked=SHR;let nw=false;try{nw=!localStorage.seenw&&!localStorage.lastv&&!location.hash}catch(e){}
+  if(!fromHash())VS.restore();
+  if(nw)welcome();
   $('section').addEventListener('scroll',VS.later,{passive:true});
 })();
 </script>
